@@ -1,0 +1,102 @@
+# -------------------------------------------------
+# The public GraphQL contract for the Product API
+# -------------------------------------------------
+
+type Query {
+    """
+    Get a single product by its UUID (or integer id).
+    """
+    productById(id: ID!): Product
+
+    """
+    Return *all* products (no pagination). Use with care on large tables.
+    """
+    allProducts: [Product!]
+
+    """
+    Paginated list of all products.
+    Parameters:
+      page – zero‑based page index (default 0)
+      size – page size (default 20)
+      sort – list of "field" or "field,desc" strings
+    """
+    products(page: Int = 0, size: Int = 20, sort: [String!]): ProductPage!
+
+    """
+    All products that beFloat to the given category (no pagination).
+    """
+    productsByCategory(category: String!): [Product!]!
+
+    """
+    Paginated search of products by category.
+    """
+    searchProductsByCategory(
+        category: String!
+        page: Int = 0
+        size: Int = 20
+        sort: [String!]
+    ): ProductPage!
+}
+
+type Mutation {
+    """
+    Create a new product.
+    """
+    createProduct(input: ProductInput!): Product!
+
+    """
+    Fully update a product (all fields required).
+    """
+    updateProduct(id: ID!, input: ProductInput!): Product!
+
+    """
+    Delete a product. Returns true when the deletion succeeded.
+    """
+    deleteProduct(id: ID!): Boolean!
+}
+
+
+type Subscription {
+    """
+    Emits a Product every time a new product is created.
+    """
+    productCreated: Product!
+}
+
+
+
+
+# -------------------------------------------------
+# Domain types
+# -------------------------------------------------
+type Product {
+    id: ID!
+    name: String!
+    category: String!
+    price: Float!
+    stock: Int!
+}
+
+"""
+Input used for both create‑ and update‑mutations.
+All fields are required – you can split it into separate
+CreateProductInput / UpdateProductInput if you want partial updates.
+"""
+input ProductInput {
+    name: String!
+    category: String!
+    price: Float!
+    stock: Int!
+}
+
+
+# -------------------------------------------------
+# Pagination wrapper – mirrors what Spring‑Data Page<T> gives
+# -------------------------------------------------
+type ProductPage {
+    content: [Product!]!
+    totalElements: Float!
+    totalPages: Int!
+    pageNumber: Int!
+    pageSize: Int!
+}

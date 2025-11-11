@@ -1,0 +1,58 @@
+spring:
+  application:
+    name: graphql-demo
+
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5432/postgres
+    username: postgres
+    password: admin
+    hikari:
+      # HikariCP default settings are fine; tweak only if you need to.
+      maximum-pool-size: 15
+  jpa:
+    # Use the PostgreSQL dialect.
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    # In production you typically want validation only, never DDL auto‑update.
+    hibernate:
+      ddl-auto: update
+    show-sql: false           # turn on only while debugging
+    properties:
+      hibernate:
+        format_sql: false
+        # Avoid “could not extract ResultSet” on LOB handling.
+        jdbc:
+          lob:
+            non_contextual_creation: true
+  graphql:
+    graphiql:
+      enabled: true
+      path: /graphiql
+    cors:
+      allowed-headers:
+        - '*'
+      allowed-methods:
+        - '*'
+      allowed-origins:
+        - '*'
+    websocket:
+      path: /graphql
+
+
+# Good practice for production
+server:
+  error:
+    include-message: never   # never leak internal messages
+    include-binding-errors: never
+#  servlet:
+  # Disable the default Open‑Entity‑Manager‑In‑View pattern (prevents lazy‑load leaks)
+  # (Spring Boot 3 uses `spring.jpa.open-in-view` under `spring.jpa`)
+  # (Uncomment if you still have Open Session in View enabled)
+  # spring.jpa.open-in-view: false
+
+
+logging:
+  level:
+    root: INFO
+    com.graphql.example: DEBUG   # increase for your own packages
+#    org.springframework.graphql.execution: DEBUG
